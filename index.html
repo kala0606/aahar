@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="theme-color" content="#FAF4EB" />
+<title>Aahar — what's cooking?</title>
+<style>
+  :root {
+    --bg: #FAF4EB;
+    --card: #FFFFFF;
+    --ink: #2A2520;
+    --muted: #8A7F73;
+    --line: #E8DDC9;
+    --line-soft: #F1E9D9;
+    --accent: #C5572C;
+    --accent-soft: #FBEFE6;
+    --green: #5A7B4E;
+    --green-soft: #EBF1E5;
+    --amber: #B07A1F;
+    --amber-soft: #F7EDD9;
+    --rust: #A8482B;
+    --rust-soft: #F4DCD2;
+    --shadow: 0 1px 2px rgba(42, 37, 32, 0.04), 0 4px 16px rgba(42, 37, 32, 0.06);
+    --radius: 14px;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: 120px;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+  }
+
+  /* Header */
+  .brand {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1.15;
+    margin: 0 0 24px;
+    letter-spacing: -0.01em;
+  }
+  h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 4px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+  .tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab.active {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .tab:not(.active):hover { color: var(--ink); }
+
+  /* Mood filter */
+  .mood {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .mood-label {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .mood-chip {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .mood-chip.on {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* Sync status */
+  .sync-panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    margin: -6px 0 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .sync-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--muted);
+    box-shadow: 0 0 0 4px var(--line-soft);
+  }
+  .sync-dot.local { background: var(--muted); }
+  .sync-dot.ready { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-soft); }
+  .sync-dot.synced { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .sync-dot.error { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .sync-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .sync-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-top: 1px;
+  }
+  .sync-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  @media (max-width: 620px) {
+    .sync-panel {
+      grid-template-columns: auto 1fr;
+    }
+    .sync-actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+  }
+  [hidden] { display: none !important; }
+
+  /* Meal cards */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 640px) {
+    .cards { grid-template-columns: 1fr 1fr; gap: 16px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 22px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+    position: relative;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .card-time {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+  }
+  .effort-pill {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 999px;
+    display: none;
+  }
+  .effort-pill.show { display: inline-block; }
+  .effort-quick { background: var(--green-soft); color: var(--green); }
+  .effort-medium { background: var(--amber-soft); color: var(--amber); }
+  .effort-weekend { background: var(--rust-soft); color: var(--rust); }
+
+  .card-dish {
+    font-family: var(--serif);
+    font-size: 24px;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    color: var(--ink);
+    min-height: 58px;
+  }
+  .card-dish.empty {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .card-ingredients {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-bottom: 14px;
+    flex-grow: 1;
+  }
+  .serves {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .serves.hidden { display: none; }
+  .serves-label { letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+  .serves-control {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .serves-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    width: 26px;
+    height: 26px;
+    line-height: 1;
+  }
+  .serves-btn:hover { background: var(--line-soft); }
+  .serves-count {
+    min-width: 22px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+    flex-wrap: wrap;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    padding: 9px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--bg); border-color: var(--muted); }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .btn-primary:hover { background: #1a1612; border-color: #1a1612; }
+  .btn-accent {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { background: #a4481f; border-color: #a4481f; }
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+  }
+  .btn-ghost:hover { color: var(--ink); background: var(--line-soft); }
+  .btn-success { color: var(--green); border-color: var(--green); }
+  .btn-success.cooked {
+    background: var(--green);
+    color: white;
+  }
+
+  /* Plan-tomorrow specific */
+  .plan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .plan-header h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 22px;
+    margin: 0;
+  }
+  .plan-header .sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .generate-bar {
+    margin-top: 20px;
+    padding: 18px 20px;
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .generate-bar .info { font-size: 14px; color: var(--muted); }
+
+  /* Shopping list */
+  .shopping {
+    margin-top: 24px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .shopping-header {
+    padding: 20px 24px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .shopping-header h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 22px;
+    margin: 0;
+  }
+  .shopping-header .meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .shopping-group {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .shopping-group:last-child { border-bottom: none; }
+  .shopping-group h4 {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .shopping-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+  .shopping-items li {
+    font-size: 14px;
+    padding: 6px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.15s, text-decoration 0.15s;
+  }
+  .shopping-items li.checked {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+  .shopping-items .qty {
+    color: var(--accent);
+    font-weight: 600;
+    margin-left: 4px;
+  }
+  .shopping-actions {
+    padding: 16px 24px 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Week view */
+  .week {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .week-header {
+    padding: 20px 24px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .week-header h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 22px;
+    margin: 0;
+  }
+  .week-header .sub { font-size: 13px; color: var(--muted); }
+  .week-day {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .week-day.today { background: var(--accent-soft); }
+  .week-day:last-child { border-bottom: none; }
+  .week-date {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .week-date strong {
+    display: block;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0;
+    margin-bottom: 2px;
+  }
+  .week-meals {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 16px;
+  }
+  @media (max-width: 540px) {
+    .week-meals { grid-template-columns: 1fr; }
+  }
+  .week-meal {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .week-meal-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 1px;
+  }
+  .week-meal-dish.empty { color: var(--muted); font-style: italic; }
+  .week-actions {
+    padding: 16px 24px 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 37, 32, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius);
+    max-width: 480px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+  }
+  .modal.wide {
+    max-width: 720px;
+  }
+  .modal h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .modal .modal-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--card);
+  }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .field .hint strong { color: var(--ink); }
+  .checks {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .check {
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--card);
+  }
+  .check.on {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  /* Floating add button */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 999px;
+    padding: 14px 20px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(42, 37, 32, 0.2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 50;
+  }
+  .fab:hover { background: var(--accent); }
+
+  /* Dish manage */
+  .manage-list {
+    margin-top: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+  }
+  .manage-list .item {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .manage-list .item:last-child { border: none; }
+  .manage-list .item .meta { font-size: 11px; color: var(--muted); }
+  .manage-list .item-main {
+    min-width: 0;
+    padding-right: 10px;
+  }
+  .manage-list .item-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .manage-list .item button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+  }
+  .manage-list .item button.link-btn {
+    color: var(--green);
+  }
+
+  /* Recipe viewer */
+  .recipe-frame-wrap {
+    background: #15120F;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .recipe-frame {
+    width: 100%;
+    height: min(62vh, 460px);
+    border: 0;
+    display: block;
+    background: #15120F;
+  }
+  .recipe-frame.instagram {
+    background: var(--card);
+    min-height: 520px;
+  }
+  .recipe-fallback {
+    background: var(--bg);
+    color: var(--muted);
+    padding: 30px 22px;
+    text-align: center;
+    font-size: 14px;
+    width: 100%;
+  }
+  .recipe-link-list {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .recipe-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @keyframes flick {
+    from { opacity: 0.5; transform: translateY(2px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .flick { animation: flick 0.18s ease-out; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="brand">Aahar</div>
+  <h1>What are we cooking <em>today?</em></h1>
+
+  <div class="sync-panel" id="sync-panel">
+    <span class="sync-dot local" id="sync-dot" aria-hidden="true"></span>
+    <div>
+      <div class="sync-title" id="sync-title">Local only</div>
+      <div class="sync-sub" id="sync-sub">Firebase is not configured yet. Your data is still saved in this browser.</div>
+    </div>
+    <div class="sync-actions">
+      <button class="btn" id="sync-signin" hidden>Sign in with Google</button>
+      <button class="btn btn-ghost" id="sync-now" hidden>Sync now</button>
+      <button class="btn btn-ghost" id="sync-signout" hidden>Sign out</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="quick">Quick Pick</button>
+    <button class="tab" data-tab="plan">Plan Tomorrow</button>
+    <button class="tab" data-tab="week">This Week</button>
+  </div>
+
+  <div class="mood" id="mood-bar">
+    <span class="mood-label">Mood</span>
+    <button class="mood-chip on" data-mood="any">Anything</button>
+    <button class="mood-chip" data-mood="quick">Quick only</button>
+    <button class="mood-chip" data-mood="no-weekend">Skip weekend dishes</button>
+  </div>
+
+  <!-- QUICK PICK -->
+  <section id="quick" class="section active">
+    <div class="cards" id="quick-cards"></div>
+  </section>
+
+  <!-- PLAN TOMORROW -->
+  <section id="plan" class="section">
+    <div class="plan-header">
+      <h2>Plan tomorrow</h2>
+      <span class="sub" id="tomorrow-date"></span>
+    </div>
+
+    <div class="cards" id="plan-cards"></div>
+
+    <div class="generate-bar">
+      <span class="info" id="plan-status">Pick all 4 meals to see the shopping list</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="roll-all">Roll all 4</button>
+        <button class="btn btn-accent" id="generate-list">Make Shopping List</button>
+      </div>
+    </div>
+
+    <div class="shopping" id="shopping" style="display:none;">
+      <div class="shopping-header">
+        <h3>Tomorrow's shopping list</h3>
+        <span class="meta">Quantities are rough estimates · Pantry staples not included</span>
+      </div>
+      <div id="shopping-body"></div>
+      <div class="shopping-actions">
+        <button class="btn" id="copy-list">Copy as text</button>
+        <button class="btn btn-ghost" id="reset-plan">Start over</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- THIS WEEK -->
+  <section id="week" class="section">
+    <div class="week">
+      <div class="week-header">
+        <h2>The past 7 days</h2>
+        <span class="sub">Auto-logged from Plan Tomorrow + Mark Cooked</span>
+      </div>
+      <div id="week-body"></div>
+      <div class="week-actions">
+        <button class="btn btn-ghost" id="clear-week">Clear history</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="open-manage">+ Add / Manage dishes</button>
+
+<!-- Add dish modal -->
+<div class="modal-backdrop" id="modal-add">
+  <div class="modal">
+    <h3>Add a new dish</h3>
+    <p class="modal-sub">Anything missing from the list? Add it here. It saves locally first, then syncs when Firebase is connected.</p>
+    <div class="field">
+      <label>Dish name</label>
+      <input id="new-name" placeholder="e.g. Aloo Methi" />
+    </div>
+    <div class="field">
+      <label>Which meal(s) does it work for?</label>
+      <div class="checks" id="new-meals">
+        <span class="check" data-meal="breakfast">Breakfast</span>
+        <span class="check" data-meal="lunch">Lunch</span>
+        <span class="check" data-meal="snack">Snack</span>
+        <span class="check" data-meal="dinner">Dinner</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Effort</label>
+      <div class="checks" id="new-effort">
+        <span class="check on" data-effort="quick">Quick (≤ 20 min)</span>
+        <span class="check" data-effort="medium">Medium</span>
+        <span class="check" data-effort="weekend">Weekend</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Main ingredients</label>
+      <textarea id="new-ing" placeholder="potatoes, fenugreek leaves, ginger, green chilli"></textarea>
+      <div class="hint">Comma-separated. Skip oil, salt, basic spices.</div>
+    </div>
+    <div class="field">
+      <label>Recipe links</label>
+      <textarea id="new-links" placeholder="https://youtube.com/watch?v=...&#10;https://instagram.com/reel/..."></textarea>
+      <div class="hint">Optional. One YouTube, Instagram, or recipe URL per line.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancel-add">Cancel</button>
+      <button class="btn btn-primary" id="save-add">Add dish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage modal -->
+<div class="modal-backdrop" id="modal-manage">
+  <div class="modal">
+    <h3>Your dishes</h3>
+    <p class="modal-sub" id="manage-count"></p>
+    <div class="checks" id="manage-tabs" style="margin-bottom:12px;">
+      <span class="check on" data-meal="breakfast">Breakfast</span>
+      <span class="check" data-meal="lunch">Lunch</span>
+      <span class="check" data-meal="snack">Snack</span>
+      <span class="check" data-meal="dinner">Dinner</span>
+    </div>
+    <div class="manage-list" id="manage-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="open-add-from-manage">+ Add new dish</button>
+      <button class="btn btn-ghost" id="close-manage">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recipe viewer modal -->
+<div class="modal-backdrop" id="modal-recipe">
+  <div class="modal wide">
+    <h3 id="recipe-title">Recipe</h3>
+    <p class="modal-sub" id="recipe-sub">Opening inside Aahar when the platform allows it.</p>
+    <div class="recipe-frame-wrap" id="recipe-frame-wrap"></div>
+    <div class="recipe-note" id="recipe-note"></div>
+    <div class="recipe-link-list" id="recipe-links"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="close-recipe">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit recipe links modal -->
+<div class="modal-backdrop" id="modal-links">
+  <div class="modal">
+    <h3 id="links-title">Recipe links</h3>
+    <p class="modal-sub">Add YouTube, Instagram, or recipe page links. They sync with the dish.</p>
+    <div class="field">
+      <label>Links</label>
+      <textarea id="edit-links" placeholder="https://youtube.com/watch?v=...&#10;https://instagram.com/reel/..."></textarea>
+      <div class="hint">One link per line. YouTube plays in-app; Instagram is shown in-app when Meta allows it.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancel-links">Cancel</button>
+      <button class="btn btn-primary" id="save-links">Save links</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Dish database (veg only) ---------- */
+const SEED_DISHES = [
+  // BREAKFAST
+  { name: "Poha", meals: ["breakfast"], effort: "quick", ing: ["flattened rice (poha)", "onion", "peanuts", "curry leaves", "lemon", "coriander leaves", "green chilli"] },
+  { name: "Upma", meals: ["breakfast"], effort: "quick", ing: ["semolina (rava)", "onion", "ginger", "green chilli", "curry leaves", "peanuts", "coriander leaves"] },
+  { name: "Aloo Paratha", meals: ["breakfast"], effort: "medium", ing: ["potatoes", "wheat flour", "ginger", "green chilli", "coriander leaves"] },
+  { name: "Methi Thepla", meals: ["breakfast"], effort: "medium", ing: ["fenugreek leaves (methi)", "wheat flour", "besan", "curd", "ginger", "green chilli"] },
+  { name: "Besan Chilla", meals: ["breakfast"], effort: "quick", ing: ["besan", "onion", "tomato", "green chilli", "coriander leaves"] },
+  { name: "Idli with Sambar", meals: ["breakfast"], effort: "medium", ing: ["idli batter", "toor dal", "tamarind", "drumsticks", "tomato", "sambar powder"] },
+  { name: "Masala Dosa", meals: ["breakfast"], effort: "medium", ing: ["dosa batter", "potatoes", "onion", "curry leaves"] },
+  { name: "Uttapam", meals: ["breakfast"], effort: "medium", ing: ["dosa batter", "onion", "tomato", "capsicum", "coriander leaves"] },
+  { name: "Vegetable Sandwich", meals: ["breakfast", "snack"], effort: "quick", ing: ["bread", "cucumber", "tomato", "onion", "butter", "green chutney"] },
+  { name: "Sabudana Khichdi", meals: ["breakfast", "snack"], effort: "medium", ing: ["sabudana", "peanuts", "potatoes", "curry leaves", "green chilli", "lemon"] },
+  { name: "Paneer Bhurji with Toast", meals: ["breakfast"], effort: "quick", ing: ["paneer", "onion", "tomato", "capsicum", "bread", "coriander leaves"] },
+  { name: "Vegetable Daliya", meals: ["breakfast"], effort: "medium", ing: ["broken wheat (daliya)", "carrot", "peas", "beans", "onion", "tomato"] },
+  { name: "Rava Idli", meals: ["breakfast"], effort: "medium", ing: ["semolina (rava)", "curd", "carrot", "curry leaves", "cashews"] },
+  { name: "Bread Upma", meals: ["breakfast"], effort: "quick", ing: ["bread", "onion", "tomato", "capsicum", "curry leaves"] },
+  { name: "Oats with Fruit", meals: ["breakfast"], effort: "quick", ing: ["oats", "milk", "banana"] },
+  { name: "Muesli & Curd", meals: ["breakfast"], effort: "quick", ing: ["muesli", "curd", "banana"] },
+  { name: "Avocado Toast", meals: ["breakfast"], effort: "quick", ing: ["bread", "avocado", "lemon", "tomato"] },
+  { name: "Pancakes", meals: ["breakfast"], effort: "medium", ing: ["maida", "milk", "banana"] },
+  { name: "Misal Pav", meals: ["breakfast", "snack"], effort: "medium", ing: ["sprouts (mixed)", "onion", "tomato", "pav", "sev", "coriander leaves"] },
+  { name: "Suji Chilla", meals: ["breakfast"], effort: "quick", ing: ["semolina (rava)", "curd", "onion", "capsicum", "coriander leaves"] },
+  { name: "Smoothie Bowl", meals: ["breakfast"], effort: "quick", ing: ["banana", "berries", "curd", "oats"] },
+  { name: "Stuffed Paratha (mooli)", meals: ["breakfast"], effort: "medium", ing: ["radish (mooli)", "wheat flour", "ginger", "green chilli", "coriander leaves"] },
+  { name: "Vermicelli Upma", meals: ["breakfast"], effort: "quick", ing: ["vermicelli", "onion", "carrot", "peas", "curry leaves"] },
+  { name: "Aloo Tikki with Curd", meals: ["breakfast", "snack"], effort: "medium", ing: ["potatoes", "peas", "bread crumbs", "curd", "coriander leaves"] },
+  { name: "Eggless Omelette", meals: ["breakfast"], effort: "quick", ing: ["besan", "tomato", "onion", "cheese", "coriander leaves"] },
+
+  // LUNCH
+  { name: "Dal Tadka & Rice", meals: ["lunch", "dinner"], effort: "medium", ing: ["toor dal", "rice", "tomato", "onion", "ginger", "garlic", "coriander leaves"] },
+  { name: "Rajma Chawal", meals: ["lunch"], effort: "weekend", ing: ["rajma", "rice", "onion", "tomato", "ginger", "garlic"] },
+  { name: "Chole with Rice", meals: ["lunch"], effort: "weekend", ing: ["chickpeas (chole)", "rice", "onion", "tomato", "ginger", "garlic"] },
+  { name: "Kadhi Chawal", meals: ["lunch"], effort: "medium", ing: ["curd", "besan", "rice", "onion", "curry leaves"] },
+  { name: "Veg Pulao & Raita", meals: ["lunch", "dinner"], effort: "medium", ing: ["rice", "carrot", "peas", "beans", "potatoes", "curd", "mint leaves"] },
+  { name: "Aloo Gobi with Roti", meals: ["lunch", "dinner"], effort: "medium", ing: ["potatoes", "cauliflower", "tomato", "ginger", "wheat flour", "coriander leaves"] },
+  { name: "Bhindi Masala with Roti", meals: ["lunch", "dinner"], effort: "medium", ing: ["okra (bhindi)", "onion", "tomato", "wheat flour"] },
+  { name: "Paneer Butter Masala & Naan", meals: ["lunch", "dinner"], effort: "weekend", ing: ["paneer", "tomato", "cream", "cashews", "butter", "naan"] },
+  { name: "Palak Paneer with Roti", meals: ["lunch", "dinner"], effort: "medium", ing: ["spinach", "paneer", "onion", "tomato", "ginger", "wheat flour"] },
+  { name: "Mix Veg with Roti", meals: ["lunch", "dinner"], effort: "medium", ing: ["carrot", "beans", "cauliflower", "peas", "tomato", "wheat flour"] },
+  { name: "Sambar Rice", meals: ["lunch"], effort: "medium", ing: ["rice", "toor dal", "drumsticks", "tomato", "tamarind", "sambar powder"] },
+  { name: "Curd Rice", meals: ["lunch"], effort: "quick", ing: ["rice", "curd", "curry leaves", "ginger", "pomegranate"] },
+  { name: "Lemon Rice", meals: ["lunch"], effort: "quick", ing: ["rice", "lemon", "peanuts", "curry leaves"] },
+  { name: "Veg Biryani & Raita", meals: ["lunch", "dinner"], effort: "weekend", ing: ["rice", "carrot", "beans", "peas", "potatoes", "curd", "mint leaves", "saffron"] },
+  { name: "Baingan Bharta with Roti", meals: ["lunch", "dinner"], effort: "medium", ing: ["eggplant", "onion", "tomato", "garlic", "wheat flour", "coriander leaves"] },
+  { name: "Methi Aloo with Paratha", meals: ["lunch"], effort: "medium", ing: ["fenugreek leaves (methi)", "potatoes", "wheat flour", "ginger"] },
+  { name: "Pasta in Red Sauce", meals: ["lunch", "dinner"], effort: "quick", ing: ["pasta", "tomato", "capsicum", "onion", "garlic", "basil", "cheese"] },
+  { name: "Pasta in White Sauce", meals: ["lunch", "dinner"], effort: "medium", ing: ["pasta", "milk", "maida", "butter", "broccoli", "mushroom", "cheese"] },
+  { name: "Khichdi with Papad", meals: ["lunch", "dinner"], effort: "quick", ing: ["rice", "moong dal", "papad", "curd"] },
+  { name: "Dal Makhani with Roti", meals: ["lunch", "dinner"], effort: "weekend", ing: ["whole urad dal", "rajma", "tomato", "cream", "butter", "wheat flour"] },
+  { name: "Chana Masala & Rice", meals: ["lunch"], effort: "medium", ing: ["chickpeas (chole)", "rice", "onion", "tomato", "ginger"] },
+  { name: "Kashmiri Dum Aloo", meals: ["lunch", "dinner"], effort: "weekend", ing: ["baby potatoes", "curd", "tomato", "cashews", "wheat flour"] },
+  { name: "Tomato Rice", meals: ["lunch"], effort: "quick", ing: ["rice", "tomato", "onion", "peanuts", "curry leaves"] },
+  { name: "Stuffed Capsicum", meals: ["lunch", "dinner"], effort: "medium", ing: ["capsicum", "potatoes", "paneer", "peas", "wheat flour"] },
+  { name: "Matar Paneer with Roti", meals: ["lunch", "dinner"], effort: "medium", ing: ["paneer", "peas", "tomato", "onion", "wheat flour"] },
+
+  // SNACK
+  { name: "Bhel Puri", meals: ["snack"], effort: "quick", ing: ["puffed rice", "sev", "onion", "tomato", "potatoes", "tamarind chutney", "green chutney"] },
+  { name: "Sev Puri", meals: ["snack"], effort: "quick", ing: ["puri", "potatoes", "onion", "tomato", "sev", "tamarind chutney"] },
+  { name: "Pani Puri", meals: ["snack"], effort: "quick", ing: ["puri", "potatoes", "chickpeas", "tamarind", "mint leaves"] },
+  { name: "Dahi Puri", meals: ["snack"], effort: "quick", ing: ["puri", "potatoes", "curd", "sev", "tamarind chutney"] },
+  { name: "Vada Pav", meals: ["snack"], effort: "medium", ing: ["potatoes", "pav", "besan", "garlic", "green chilli"] },
+  { name: "Pav Bhaji", meals: ["snack", "dinner"], effort: "medium", ing: ["potatoes", "peas", "tomato", "capsicum", "onion", "pav", "butter"] },
+  { name: "Aloo Tikki Chaat", meals: ["snack"], effort: "medium", ing: ["potatoes", "peas", "curd", "tamarind chutney", "sev", "coriander leaves"] },
+  { name: "Maggi", meals: ["snack"], effort: "quick", ing: ["maggi noodles", "onion", "tomato", "capsicum", "peas"] },
+  { name: "Grilled Sandwich", meals: ["snack"], effort: "quick", ing: ["bread", "potatoes", "cucumber", "tomato", "cheese", "butter", "green chutney"] },
+  { name: "Cheese Toast", meals: ["snack"], effort: "quick", ing: ["bread", "cheese", "capsicum", "onion", "tomato", "butter"] },
+  { name: "Bread Pakora", meals: ["snack"], effort: "quick", ing: ["bread", "potatoes", "besan", "green chilli"] },
+  { name: "Onion Pakora", meals: ["snack"], effort: "quick", ing: ["onion", "besan", "green chilli", "coriander leaves"] },
+  { name: "Spinach Pakora", meals: ["snack"], effort: "quick", ing: ["spinach", "besan", "onion", "green chilli"] },
+  { name: "Corn Chaat", meals: ["snack"], effort: "quick", ing: ["corn", "onion", "tomato", "lemon", "coriander leaves"] },
+  { name: "Sprouts Salad", meals: ["snack"], effort: "quick", ing: ["mixed sprouts", "onion", "tomato", "cucumber", "lemon"] },
+  { name: "Dhokla", meals: ["snack"], effort: "medium", ing: ["besan", "curd", "curry leaves", "coriander leaves"] },
+  { name: "Handvo", meals: ["snack"], effort: "medium", ing: ["rice", "chana dal", "bottle gourd", "curd", "sesame seeds"] },
+  { name: "Khaman", meals: ["snack"], effort: "medium", ing: ["besan", "curd", "curry leaves", "coriander leaves"] },
+  { name: "Fruit Chaat", meals: ["snack"], effort: "quick", ing: ["apple", "banana", "pomegranate", "orange", "chaat masala"] },
+  { name: "Roasted Makhana", meals: ["snack"], effort: "quick", ing: ["makhana (fox nuts)", "chaat masala"] },
+  { name: "Poha Cutlet", meals: ["snack"], effort: "medium", ing: ["flattened rice (poha)", "potatoes", "peas", "bread crumbs"] },
+  { name: "Khakhra with Tea", meals: ["snack"], effort: "quick", ing: ["khakhra", "butter"] },
+  { name: "Banana Walnut Muffin", meals: ["snack"], effort: "medium", ing: ["banana", "walnut", "maida", "milk"] },
+  { name: "Stuffed Mushrooms", meals: ["snack"], effort: "medium", ing: ["mushroom", "paneer", "capsicum", "cheese"] },
+  { name: "Cucumber Sandwich", meals: ["snack"], effort: "quick", ing: ["bread", "cucumber", "cream cheese", "mint leaves"] },
+
+  // DINNER
+  { name: "Roti, Dal & Light Sabzi", meals: ["dinner"], effort: "medium", ing: ["wheat flour", "moong dal", "carrot", "peas", "tomato"] },
+  { name: "Veg Manchurian with Fried Rice", meals: ["dinner"], effort: "medium", ing: ["cabbage", "carrot", "capsicum", "spring onion", "soy sauce", "rice", "ginger", "garlic"] },
+  { name: "Chilli Paneer with Hakka Noodles", meals: ["dinner"], effort: "medium", ing: ["paneer", "capsicum", "onion", "soy sauce", "noodles", "spring onion"] },
+  { name: "Veg Hakka Noodles", meals: ["dinner"], effort: "quick", ing: ["noodles", "cabbage", "carrot", "capsicum", "spring onion", "soy sauce"] },
+  { name: "Spring Rolls with Soup", meals: ["dinner"], effort: "medium", ing: ["spring roll sheets", "cabbage", "carrot", "capsicum", "noodles", "tomato"] },
+  { name: "Homemade Pizza", meals: ["dinner"], effort: "medium", ing: ["pizza base", "cheese", "capsicum", "onion", "tomato", "olives", "corn"] },
+  { name: "Quesadilla", meals: ["dinner"], effort: "quick", ing: ["tortilla / roti", "cheese", "rajma", "capsicum", "onion", "tomato"] },
+  { name: "Mexican Rice & Beans", meals: ["dinner"], effort: "medium", ing: ["rice", "rajma", "tomato", "capsicum", "onion", "corn"] },
+  { name: "Stir-fried Veg with Rice", meals: ["dinner"], effort: "quick", ing: ["broccoli", "capsicum", "carrot", "mushroom", "garlic", "rice"] },
+  { name: "Thai Green Curry with Rice", meals: ["dinner"], effort: "medium", ing: ["coconut milk", "thai curry paste", "broccoli", "baby corn", "bell pepper", "rice"] },
+  { name: "Tomato Soup with Garlic Bread", meals: ["dinner"], effort: "quick", ing: ["tomato", "garlic", "onion", "bread", "butter", "cream"] },
+  { name: "Veg Cutlet with Bread", meals: ["dinner"], effort: "medium", ing: ["potatoes", "peas", "carrot", "beans", "bread crumbs", "bread"] },
+  { name: "Stuffed Paratha & Curd", meals: ["dinner"], effort: "medium", ing: ["wheat flour", "potatoes", "curd", "ginger"] },
+  { name: "Dal Khichdi & Curd", meals: ["dinner"], effort: "quick", ing: ["rice", "moong dal", "curd", "ginger"] },
+  { name: "Malai Kofta with Naan", meals: ["dinner"], effort: "weekend", ing: ["paneer", "potatoes", "tomato", "cream", "cashews", "naan"] },
+  { name: "Veg Kofta Curry & Roti", meals: ["dinner"], effort: "weekend", ing: ["bottle gourd", "besan", "tomato", "onion", "wheat flour"] },
+  { name: "Aloo Matar with Paratha", meals: ["dinner"], effort: "medium", ing: ["potatoes", "peas", "tomato", "ginger", "wheat flour"] },
+  { name: "Paneer Tikka Masala & Roti", meals: ["dinner"], effort: "medium", ing: ["paneer", "capsicum", "onion", "tomato", "curd", "wheat flour"] },
+  { name: "Sweet Corn Soup with Bread", meals: ["dinner"], effort: "quick", ing: ["corn", "carrot", "cabbage", "spring onion", "bread"] },
+  { name: "Manchow Soup with Noodles", meals: ["dinner"], effort: "medium", ing: ["cabbage", "carrot", "capsicum", "garlic", "ginger", "fried noodles"] },
+  { name: "Veg Burger & Fries", meals: ["dinner"], effort: "medium", ing: ["burger buns", "potatoes", "peas", "bread crumbs", "lettuce", "tomato"] },
+  { name: "Mushroom Risotto", meals: ["dinner"], effort: "medium", ing: ["arborio rice", "mushroom", "onion", "garlic", "cheese", "butter"] },
+  { name: "Khichdi with Kadhi", meals: ["dinner"], effort: "medium", ing: ["rice", "moong dal", "curd", "besan"] },
+  { name: "Tofu Stir-fry with Rice", meals: ["dinner"], effort: "quick", ing: ["tofu", "broccoli", "capsicum", "soy sauce", "ginger", "garlic", "rice"] },
+  { name: "Vegetable Au Gratin", meals: ["dinner"], effort: "medium", ing: ["broccoli", "cauliflower", "carrot", "milk", "cheese", "butter", "maida"] },
+];
+
+/* ---------- Ingredient categorization + per-serving quantities ---------- */
+const CATEGORY_MAP = {
+  "potatoes":"Produce","baby potatoes":"Produce","onion":"Produce","spring onion":"Produce","tomato":"Produce",
+  "cauliflower":"Produce","capsicum":"Produce","bell pepper":"Produce","cabbage":"Produce","carrot":"Produce",
+  "peas":"Produce","spinach":"Produce","fenugreek leaves (methi)":"Produce","okra (bhindi)":"Produce",
+  "eggplant":"Produce","bottle gourd":"Produce","beans":"Produce","corn":"Produce","baby corn":"Produce",
+  "mushroom":"Produce","broccoli":"Produce","cucumber":"Produce","lemon":"Produce","ginger":"Produce",
+  "garlic":"Produce","green chilli":"Produce","curry leaves":"Produce","coriander leaves":"Produce",
+  "mint leaves":"Produce","basil":"Produce","radish (mooli)":"Produce","drumsticks":"Produce",
+  "olives":"Produce","avocado":"Produce","lettuce":"Produce","sprouts (mixed)":"Produce","mixed sprouts":"Produce",
+  "banana":"Fruit","apple":"Fruit","pomegranate":"Fruit","berries":"Fruit","mango":"Fruit","orange":"Fruit",
+  "milk":"Dairy","curd":"Dairy","yogurt":"Dairy","paneer":"Dairy","butter":"Dairy","cream":"Dairy",
+  "cheese":"Dairy","cream cheese":"Dairy",
+  "rice":"Grains & Lentils","arborio rice":"Grains & Lentils","wheat flour":"Grains & Lentils",
+  "maida":"Grains & Lentils","semolina (rava)":"Grains & Lentils","flattened rice (poha)":"Grains & Lentils",
+  "sabudana":"Grains & Lentils","oats":"Grains & Lentils","besan":"Grains & Lentils",
+  "broken wheat (daliya)":"Grains & Lentils","muesli":"Grains & Lentils","vermicelli":"Grains & Lentils",
+  "toor dal":"Grains & Lentils","moong dal":"Grains & Lentils","chana dal":"Grains & Lentils",
+  "urad dal":"Grains & Lentils","whole urad dal":"Grains & Lentils","rajma":"Grains & Lentils",
+  "chickpeas (chole)":"Grains & Lentils","chickpeas":"Grains & Lentils","puffed rice":"Grains & Lentils",
+  "makhana (fox nuts)":"Grains & Lentils","pasta":"Grains & Lentils","noodles":"Grains & Lentils",
+  "fried noodles":"Grains & Lentils","maggi noodles":"Grains & Lentils","idli batter":"Grains & Lentils",
+  "dosa batter":"Grains & Lentils",
+  "bread":"Breads & Bases","pav":"Breads & Bases","naan":"Breads & Bases",
+  "burger buns":"Breads & Bases","pizza base":"Breads & Bases","khakhra":"Breads & Bases",
+  "tortilla / roti":"Breads & Bases","spring roll sheets":"Breads & Bases","papad":"Breads & Bases",
+  "puri":"Breads & Bases","bread crumbs":"Breads & Bases",
+  "peanuts":"Other","cashews":"Other","walnut":"Other","sev":"Other","tamarind":"Other","jaggery":"Other",
+  "coconut milk":"Other","honey":"Other","soy sauce":"Other","thai curry paste":"Other",
+  "tamarind chutney":"Other","green chutney":"Other","chaat masala":"Other","sambar powder":"Other",
+  "saffron":"Other","sesame seeds":"Other","tofu":"Other",
+};
+const CATEGORY_ORDER = ["Produce", "Fruit", "Dairy", "Grains & Lentils", "Breads & Bases", "Other"];
+
+const PER_SERVING_QTY = {
+  // produce — counts where natural, grams otherwise
+  "potatoes": { n: 1, u: " medium" }, "baby potatoes": { n: 4, u: "" },
+  "onion": { n: 1, u: " medium" }, "spring onion": { n: 1, u: " stalk" },
+  "tomato": { n: 1, u: " medium" }, "cauliflower": { n: 100, u: "g" },
+  "capsicum": { n: 0.5, u: "" }, "bell pepper": { n: 0.5, u: "" },
+  "cabbage": { n: 60, u: "g" }, "carrot": { n: 1, u: "" },
+  "peas": { n: 50, u: "g" }, "spinach": { n: 60, u: "g" },
+  "fenugreek leaves (methi)": { n: 40, u: "g" }, "okra (bhindi)": { n: 80, u: "g" },
+  "eggplant": { n: 100, u: "g" }, "bottle gourd": { n: 100, u: "g" },
+  "beans": { n: 50, u: "g" }, "corn": { n: 50, u: "g" }, "baby corn": { n: 50, u: "g" },
+  "mushroom": { n: 60, u: "g" }, "broccoli": { n: 80, u: "g" },
+  "cucumber": { n: 0.5, u: "" }, "lemon": { n: 0.5, u: "" },
+  "ginger": { n: 1, u: "\" piece" }, "garlic": { n: 3, u: " cloves" },
+  "drumsticks": { n: 2, u: "" }, "radish (mooli)": { n: 1, u: "" },
+  "avocado": { n: 0.5, u: "" }, "sprouts (mixed)": { n: 50, u: "g" },
+  "mixed sprouts": { n: 50, u: "g" },
+  // fruits
+  "banana": { n: 1, u: "" }, "apple": { n: 0.5, u: "" },
+  "pomegranate": { n: 0.25, u: "" }, "orange": { n: 0.5, u: "" },
+  "berries": { n: 50, u: "g" }, "mango": { n: 0.5, u: "" },
+  // dairy
+  "milk": { n: 100, u: "ml" }, "curd": { n: 100, u: "g" }, "yogurt": { n: 100, u: "g" },
+  "paneer": { n: 60, u: "g" }, "butter": { n: 15, u: "g" },
+  "cream": { n: 30, u: "ml" }, "cheese": { n: 30, u: "g" }, "cream cheese": { n: 25, u: "g" },
+  // grains
+  "rice": { n: 75, u: "g" }, "arborio rice": { n: 75, u: "g" },
+  "wheat flour": { n: 60, u: "g" }, "maida": { n: 50, u: "g" },
+  "semolina (rava)": { n: 50, u: "g" }, "flattened rice (poha)": { n: 50, u: "g" },
+  "sabudana": { n: 50, u: "g" }, "oats": { n: 40, u: "g" },
+  "besan": { n: 50, u: "g" }, "broken wheat (daliya)": { n: 50, u: "g" },
+  "muesli": { n: 50, u: "g" }, "vermicelli": { n: 50, u: "g" },
+  "toor dal": { n: 50, u: "g" }, "moong dal": { n: 50, u: "g" },
+  "chana dal": { n: 50, u: "g" }, "urad dal": { n: 50, u: "g" }, "whole urad dal": { n: 50, u: "g" },
+  "rajma": { n: 60, u: "g" }, "chickpeas (chole)": { n: 60, u: "g" }, "chickpeas": { n: 60, u: "g" },
+  "puffed rice": { n: 30, u: "g" }, "makhana (fox nuts)": { n: 30, u: "g" },
+  "pasta": { n: 80, u: "g" }, "noodles": { n: 80, u: "g" }, "fried noodles": { n: 30, u: "g" },
+  "maggi noodles": { n: 1, u: " pack" },
+  "idli batter": { n: 200, u: "ml" }, "dosa batter": { n: 200, u: "ml" },
+  // breads
+  "bread": { n: 2, u: " slices" }, "pav": { n: 2, u: "" }, "naan": { n: 1, u: "" },
+  "burger buns": { n: 1, u: "" }, "pizza base": { n: 0.5, u: "" },
+  "khakhra": { n: 2, u: "" }, "tortilla / roti": { n: 1, u: "" },
+  "papad": { n: 1, u: "" }, "puri": { n: 6, u: "" }, "spring roll sheets": { n: 2, u: "" },
+  "bread crumbs": { n: 30, u: "g" },
+  // other
+  "peanuts": { n: 20, u: "g" }, "cashews": { n: 15, u: "g" }, "walnut": { n: 15, u: "g" },
+  "coconut milk": { n: 100, u: "ml" }, "tofu": { n: 80, u: "g" },
+};
+
+const MEAL_NAMES = { breakfast: "Breakfast", lunch: "Lunch", snack: "Evening Snack", dinner: "Dinner" };
+const MEAL_TIMES = { breakfast: "~ 8 AM", lunch: "~ 1 PM", snack: "~ 5 PM", dinner: "~ 8 PM" };
+const MEAL_ORDER = ["breakfast", "lunch", "snack", "dinner"];
+const EFFORT_LABEL = { quick: "Quick", medium: "Medium", weekend: "Weekend" };
+
+/* ---------- State + persistence ---------- */
+const STORAGE_KEY = "aahar.v1";
+const LEGACY_STORAGE_KEYS = ["foofstuff.v2"];
+
+// Paste your Firebase web app config here after creating the no-cost Spark project.
+// Firebase web config is public by design; Firestore Security Rules protect the data.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDjvDxZif8G3qFc-aN2-SWymh4e22w6mIc",
+  authDomain: "aahar-family-18391.firebaseapp.com",
+  projectId: "aahar-family-18391",
+  storageBucket: "aahar-family-18391.firebasestorage.app",
+  messagingSenderId: "584805116547",
+  appId: "1:584805116547:web:2ac0d2403751f9546e89b6",
+};
+const FIREBASE_FAMILY_ID = "aahar-family";
+
+function loadState() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      raw = LEGACY_STORAGE_KEYS.map(key => localStorage.getItem(key)).find(Boolean);
+    }
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+function stateForStorage() {
+  return {
+    dishes: state.dishes,
+    deleted: state.deleted,
+    history: state.history,
+    mood: state.mood,
+  };
+}
+function saveState(options = {}) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(stateForStorage()));
+  if (!options.localOnly) scheduleFirebaseSave();
+}
+
+const persisted = loadState();
+const state = {
+  dishes: persisted?.dishes ? mergeSeed(persisted.dishes) : SEED_DISHES.map(normalizeDish),
+  deleted: persisted?.deleted || [],
+  history: persisted?.history || {},
+  mood: persisted?.mood || "any",
+  plan: { breakfast: null, lunch: null, snack: null, dinner: null },
+  servings: { breakfast: 2, lunch: 2, snack: 2, dinner: 2 },
+  quickServings: { breakfast: 2, lunch: 2, snack: 2, dinner: 2 },
+};
+function mergeSeed(saved) {
+  const names = new Set(saved.map(d => d.name));
+  const merged = saved.slice();
+  for (const s of SEED_DISHES) if (!names.has(s.name)) merged.push(s);
+  return merged.map(normalizeDish);
+}
+function normalizeDish(d) {
+  return {
+    ...d,
+    effort: d.effort || "medium",
+    links: normalizeLinks(d.links || d.recipeLinks || d.recipeUrl || d.url || []),
+  };
+}
+function normalizeLinks(value) {
+  const raw = Array.isArray(value) ? value : String(value || "").split(/[\n,]+/);
+  const seen = new Set();
+  return raw
+    .map(v => normalizeUrl(String(v || "").trim()))
+    .filter(Boolean)
+    .filter(url => {
+      const key = url.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+function normalizeUrl(value) {
+  if (!value) return null;
+  const withProtocol = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    const url = new URL(withProtocol);
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+function mergeLinks(a = [], b = []) {
+  return normalizeLinks([...a, ...b]);
+}
+function findDishByName(name) {
+  if (!name) return null;
+  const deleted = new Set(state.deleted);
+  return state.dishes.find(d => d.name === name && !deleted.has(d.name)) || null;
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char]));
+}
+
+/* ---------- Firebase sync (optional shared family backup) ---------- */
+const FIREBASE_SDK_VERSION = "10.12.2";
+const syncState = {
+  configured: hasFirebaseConfig(),
+  app: null,
+  auth: null,
+  db: null,
+  user: null,
+  docRef: null,
+  unsub: null,
+  api: null,
+  saveTimer: null,
+  applyingRemote: false,
+  ready: false,
+};
+
+function hasFirebaseConfig() {
+  return Boolean(
+    FIREBASE_CONFIG.apiKey &&
+    FIREBASE_CONFIG.authDomain &&
+    FIREBASE_CONFIG.projectId &&
+    FIREBASE_CONFIG.appId
+  );
+}
+
+function cloneData(value) {
+  return JSON.parse(JSON.stringify(value || {}));
+}
+
+function normalizeCore(raw) {
+  const payload = raw?.payload || raw || {};
+  return {
+    dishes: mergeSeed(Array.isArray(payload.dishes) ? payload.dishes : []),
+    deleted: Array.isArray(payload.deleted) ? payload.deleted : [],
+    history: payload.history && typeof payload.history === "object" ? cloneData(payload.history) : {},
+    mood: payload.mood || "any",
+  };
+}
+
+function mergeCore(remote, local) {
+  const dishByName = new Map();
+  const putDish = dish => {
+    const next = normalizeDish(dish);
+    const current = dishByName.get(next.name);
+    if (!current) {
+      dishByName.set(next.name, next);
+      return;
+    }
+    dishByName.set(next.name, {
+      ...current,
+      ...next,
+      meals: [...new Set([...(current.meals || []), ...(next.meals || [])])],
+      ing: next.ing?.length ? next.ing : current.ing,
+      effort: next.effort || current.effort || "medium",
+      links: mergeLinks(current.links, next.links),
+    });
+  };
+  SEED_DISHES.forEach(putDish);
+  remote.dishes.forEach(putDish);
+  local.dishes.forEach(putDish);
+
+  const history = cloneData(local.history);
+  Object.entries(remote.history || {}).forEach(([date, meals]) => {
+    history[date] = { ...(history[date] || {}), ...(meals || {}) };
+  });
+
+  return {
+    dishes: [...dishByName.values()],
+    deleted: [...new Set([...(remote.deleted || []), ...(local.deleted || [])])],
+    history,
+    mood: local.mood || remote.mood || "any",
+  };
+}
+
+function coreFingerprint(core) {
+  return JSON.stringify(normalizeCore(core));
+}
+
+function applyCoreToState(core) {
+  const next = normalizeCore(core);
+  state.dishes = next.dishes;
+  state.deleted = next.deleted;
+  state.history = next.history;
+  state.mood = next.mood;
+  saveState({ localOnly: true });
+  refreshFromState();
+}
+
+function refreshFromState() {
+  renderMoodButtons();
+  renderWeek();
+  if (typeof manageModal !== "undefined" && manageModal.classList.contains("open")) {
+    renderManageList();
+  }
+}
+
+function setSyncUi(mode, title, sub) {
+  const dot = document.getElementById("sync-dot");
+  const titleEl = document.getElementById("sync-title");
+  const subEl = document.getElementById("sync-sub");
+  const signIn = document.getElementById("sync-signin");
+  const signOut = document.getElementById("sync-signout");
+  const syncNow = document.getElementById("sync-now");
+  if (!dot || !titleEl || !subEl) return;
+
+  dot.className = `sync-dot ${mode}`;
+  titleEl.textContent = title;
+  subEl.textContent = sub;
+  signIn.hidden = !syncState.configured || Boolean(syncState.user);
+  signOut.hidden = !syncState.user;
+  syncNow.hidden = !syncState.user;
+}
+
+function updateSyncUi(status = "idle") {
+  if (!syncState.configured) {
+    setSyncUi("local", "Local only", "Firebase is not configured yet. Your data is still saved in this browser.");
+    return;
+  }
+  if (!syncState.user) {
+    setSyncUi("ready", "Firebase ready", "Sign in with Google to sync family recipes and history.");
+    return;
+  }
+  const email = syncState.user.email || "Google account";
+  const sub = status === "saving"
+    ? "Saving changes to Firestore..."
+    : status === "saved"
+      ? "Synced to Firestore. Local backup is still kept on this device."
+      : "Listening for family updates. Local backup is still kept on this device.";
+  setSyncUi("synced", `Synced as ${email}`, sub);
+}
+
+function showSyncError(message) {
+  setSyncUi("error", "Sync needs attention", message);
+}
+
+function scheduleFirebaseSave() {
+  if (!syncState.ready || !syncState.docRef || !syncState.user || syncState.applyingRemote) return;
+  clearTimeout(syncState.saveTimer);
+  syncState.saveTimer = setTimeout(() => writeFirebaseNow(), 700);
+}
+
+async function writeFirebaseNow() {
+  if (!syncState.ready || !syncState.docRef || !syncState.user || syncState.applyingRemote) return;
+  clearTimeout(syncState.saveTimer);
+  updateSyncUi("saving");
+  try {
+    const stamp = new Date().toISOString();
+    await syncState.api.setDoc(syncState.docRef, {
+      app: "aahar",
+      schema: 2,
+      familyId: FIREBASE_FAMILY_ID,
+      payload: stateForStorage(),
+      updatedAt: syncState.api.serverTimestamp(),
+      updatedAtClient: stamp,
+      updatedBy: {
+        uid: syncState.user.uid,
+        email: syncState.user.email || null,
+        displayName: syncState.user.displayName || null,
+      },
+    }, { merge: true });
+    updateSyncUi("saved");
+  } catch (error) {
+    showSyncError(readableFirebaseError(error));
+  }
+}
+
+function readableFirebaseError(error) {
+  if (error?.code === "permission-denied") {
+    return "Firestore rules rejected this account. Add this Google email to your allowed family list.";
+  }
+  if (error?.code === "unavailable") {
+    return "Firebase is temporarily unavailable. Changes remain saved locally.";
+  }
+  return error?.message || "Firebase sync failed. Changes remain saved locally.";
+}
+
+async function startRemoteSyncForUser(user) {
+  syncState.user = user;
+  syncState.ready = false;
+  if (syncState.unsub) syncState.unsub();
+  syncState.docRef = syncState.api.doc(syncState.db, "families", FIREBASE_FAMILY_ID, "app", "state");
+  updateSyncUi("saving");
+
+  try {
+    const snap = await syncState.api.getDoc(syncState.docRef);
+    if (snap.exists()) {
+      const remote = normalizeCore(snap.data());
+      const local = normalizeCore(stateForStorage());
+      const merged = mergeCore(remote, local);
+      applyCoreToState(merged);
+      if (coreFingerprint(merged) !== coreFingerprint(remote)) {
+        syncState.ready = true;
+        await writeFirebaseNow();
+      }
+    } else {
+      syncState.ready = true;
+      await writeFirebaseNow();
+    }
+
+    syncState.ready = true;
+    syncState.unsub = syncState.api.onSnapshot(syncState.docRef, snap => {
+      if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+      const remote = normalizeCore(snap.data());
+      const local = normalizeCore(stateForStorage());
+      const merged = mergeCore(remote, local);
+      if (coreFingerprint(merged) === coreFingerprint(local)) {
+        updateSyncUi("saved");
+        return;
+      }
+      syncState.applyingRemote = true;
+      applyCoreToState(merged);
+      syncState.applyingRemote = false;
+      if (coreFingerprint(merged) !== coreFingerprint(remote)) scheduleFirebaseSave();
+      updateSyncUi("saved");
+    }, error => showSyncError(readableFirebaseError(error)));
+  } catch (error) {
+    syncState.ready = false;
+    showSyncError(readableFirebaseError(error));
+  }
+}
+
+async function initFirebaseSync() {
+  updateSyncUi();
+  if (!syncState.configured) return;
+  try {
+    const base = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}`;
+    const [appApi, authApi, fireApi] = await Promise.all([
+      import(`${base}/firebase-app.js`),
+      import(`${base}/firebase-auth.js`),
+      import(`${base}/firebase-firestore.js`),
+    ]);
+
+    syncState.app = appApi.initializeApp(FIREBASE_CONFIG);
+    syncState.auth = authApi.getAuth(syncState.app);
+    syncState.db = fireApi.getFirestore(syncState.app);
+    syncState.api = {
+      GoogleAuthProvider: authApi.GoogleAuthProvider,
+      signInWithPopup: authApi.signInWithPopup,
+      signInWithRedirect: authApi.signInWithRedirect,
+      getRedirectResult: authApi.getRedirectResult,
+      onAuthStateChanged: authApi.onAuthStateChanged,
+      signOut: authApi.signOut,
+      doc: fireApi.doc,
+      getDoc: fireApi.getDoc,
+      setDoc: fireApi.setDoc,
+      onSnapshot: fireApi.onSnapshot,
+      serverTimestamp: fireApi.serverTimestamp,
+    };
+
+    await syncState.api.getRedirectResult(syncState.auth).catch(() => null);
+    syncState.api.onAuthStateChanged(syncState.auth, user => {
+      if (user) {
+        startRemoteSyncForUser(user);
+      } else {
+        syncState.user = null;
+        syncState.ready = false;
+        if (syncState.unsub) syncState.unsub();
+        updateSyncUi();
+      }
+    });
+  } catch (error) {
+    showSyncError("Could not load Firebase. Check your connection and config.");
+  }
+}
+
+async function signInToFirebase() {
+  if (!syncState.configured) return;
+  if (!syncState.auth || !syncState.api) {
+    showSyncError("Firebase is still loading. Try again in a moment.");
+    return;
+  }
+  const provider = new syncState.api.GoogleAuthProvider();
+  try {
+    await syncState.api.signInWithPopup(syncState.auth, provider);
+  } catch (error) {
+    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(error?.code)) {
+      await syncState.api.signInWithRedirect(syncState.auth, provider);
+      return;
+    }
+    showSyncError(error?.message || "Google sign-in failed.");
+  }
+}
+
+async function signOutFromFirebase() {
+  if (!syncState.auth || !syncState.api) return;
+  await syncState.api.signOut(syncState.auth);
+}
+
+/* ---------- Dates ---------- */
+function isoDate(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function tomorrowIso() {
+  const d = new Date(); d.setDate(d.getDate() + 1); return isoDate(d);
+}
+function displayDay(iso, opts = {}) {
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", ...opts });
+}
+function relativeDay(iso) {
+  const today = isoDate();
+  const tmrw = tomorrowIso();
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  if (iso === today) return "Today";
+  if (iso === tmrw) return "Tomorrow";
+  if (iso === isoDate(y)) return "Yesterday";
+  return null;
+}
+
+/* ---------- Picking logic ---------- */
+function recentForMeal(meal, daysBack = 5) {
+  const names = [];
+  for (let i = 0; i < daysBack; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = isoDate(d);
+    if (state.history[key]?.[meal]) names.push(state.history[key][meal]);
+  }
+  return names;
+}
+function pickRandom(meal, exclude = null) {
+  const deletedSet = new Set(state.deleted);
+  let pool = state.dishes.filter(d => d.meals.includes(meal) && !deletedSet.has(d.name));
+  if (state.mood === "quick") {
+    const filtered = pool.filter(d => d.effort === "quick");
+    if (filtered.length > 0) pool = filtered;
+  } else if (state.mood === "no-weekend") {
+    const filtered = pool.filter(d => d.effort !== "weekend");
+    if (filtered.length > 0) pool = filtered;
+  }
+  if (pool.length === 0) return null;
+  const recent = new Set(recentForMeal(meal));
+  if (exclude) recent.add(exclude);
+  let candidates = pool.filter(d => !recent.has(d.name));
+  if (candidates.length === 0) candidates = pool.filter(d => d.name !== exclude);
+  if (candidates.length === 0) candidates = pool;
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+/* ---------- History logging ---------- */
+function logCooked(dateIso, meal, dishName) {
+  if (!state.history[dateIso]) state.history[dateIso] = {};
+  state.history[dateIso][meal] = dishName;
+  saveState();
+  renderWeek();
+}
+function unlogCooked(dateIso, meal) {
+  if (state.history[dateIso]) {
+    delete state.history[dateIso][meal];
+    if (Object.keys(state.history[dateIso]).length === 0) delete state.history[dateIso];
+    saveState();
+    renderWeek();
+  }
+}
+
+/* ---------- Card rendering (templates) ---------- */
+function buildCardEl(meal, mode) {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.dataset.meal = meal;
+  card.innerHTML = `
+    <div class="card-head">
+      <div>
+        <div class="card-label">${MEAL_NAMES[meal]}</div>
+        <span class="card-time">${MEAL_TIMES[meal]}</span>
+      </div>
+      <span class="effort-pill"></span>
+    </div>
+    <h3 class="card-dish empty">${mode === "plan" ? "Not picked yet" : "Tap shuffle to pick"}</h3>
+    <div class="card-ingredients"></div>
+    <div class="serves ${mode === "plan" ? "" : "hidden"}">
+      <span class="serves-label">Serves</span>
+      <span class="serves-control">
+        <button class="serves-btn dec" aria-label="decrease">−</button>
+        <span class="serves-count">2</span>
+        <button class="serves-btn inc" aria-label="increase">+</button>
+      </span>
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-primary shuffle">Shuffle</button>
+      <button class="btn recipe" style="display:none">Recipe</button>
+      ${mode === "quick" ? '<button class="btn btn-success mark" style="display:none">Mark cooked</button>' : ''}
+      ${mode === "plan" ? '<button class="btn btn-ghost clear" style="display:none">Clear</button>' : ''}
+    </div>
+  `;
+  return card;
+}
+
+function renderCardDish(card, dish) {
+  const titleEl = card.querySelector(".card-dish");
+  const ingEl = card.querySelector(".card-ingredients");
+  const pill = card.querySelector(".effort-pill");
+  const mark = card.querySelector(".mark");
+  const clear = card.querySelector(".clear");
+  const recipe = card.querySelector(".recipe");
+  if (!dish) {
+    delete card.dataset.current;
+    titleEl.textContent = card.closest("#plan") ? "Not picked yet" : "Tap shuffle to pick";
+    titleEl.classList.add("empty");
+    ingEl.textContent = "";
+    pill.classList.remove("show", "effort-quick", "effort-medium", "effort-weekend");
+    if (mark) { mark.style.display = "none"; mark.classList.remove("cooked"); mark.textContent = "Mark cooked"; }
+    if (clear) clear.style.display = "none";
+    if (recipe) recipe.style.display = "none";
+    return;
+  }
+  card.dataset.current = dish.name;
+  titleEl.textContent = dish.name;
+  titleEl.classList.remove("empty", "flick");
+  void titleEl.offsetWidth;
+  titleEl.classList.add("flick");
+  ingEl.textContent = dish.ing.join(" · ");
+  pill.textContent = EFFORT_LABEL[dish.effort] || "";
+  pill.className = `effort-pill show effort-${dish.effort}`;
+  if (recipe) recipe.style.display = dish.links?.length ? "" : "none";
+  if (mark) mark.style.display = "";
+  if (clear) clear.style.display = "";
+}
+
+function attachCardRecipeButton(card) {
+  const button = card.querySelector(".recipe");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    const dish = findDishByName(card.dataset.current);
+    if (dish) openRecipeViewer(dish);
+  });
+}
+
+/* ---------- Quick Pick ---------- */
+function initQuickCards() {
+  const container = document.getElementById("quick-cards");
+  container.innerHTML = "";
+  MEAL_ORDER.forEach(meal => {
+    const card = buildCardEl(meal, "quick");
+    container.appendChild(card);
+    attachCardRecipeButton(card);
+
+    card.querySelector(".shuffle").addEventListener("click", () => {
+      const prev = card.dataset.current || null;
+      const dish = pickRandom(meal, prev);
+      if (!dish) return;
+      card.dataset.current = dish.name;
+      renderCardDish(card, dish);
+      const mark = card.querySelector(".mark");
+      mark.classList.remove("cooked");
+      mark.textContent = "Mark cooked";
+    });
+
+    card.querySelector(".mark").addEventListener("click", () => {
+      const dishName = card.dataset.current;
+      if (!dishName) return;
+      const mark = card.querySelector(".mark");
+      if (mark.classList.contains("cooked")) {
+        unlogCooked(isoDate(), meal);
+        mark.classList.remove("cooked");
+        mark.textContent = "Mark cooked";
+      } else {
+        logCooked(isoDate(), meal, dishName);
+        mark.classList.add("cooked");
+        mark.textContent = "✓ Cooked today";
+      }
+    });
+  });
+}
+
+/* ---------- Plan Tomorrow ---------- */
+function initPlanCards() {
+  const container = document.getElementById("plan-cards");
+  container.innerHTML = "";
+  MEAL_ORDER.forEach(meal => {
+    const card = buildCardEl(meal, "plan");
+    container.appendChild(card);
+    attachCardRecipeButton(card);
+
+    const countEl = card.querySelector(".serves-count");
+    countEl.textContent = state.servings[meal];
+
+    card.querySelector(".dec").addEventListener("click", () => {
+      state.servings[meal] = Math.max(1, state.servings[meal] - 1);
+      countEl.textContent = state.servings[meal];
+    });
+    card.querySelector(".inc").addEventListener("click", () => {
+      state.servings[meal] = Math.min(12, state.servings[meal] + 1);
+      countEl.textContent = state.servings[meal];
+    });
+
+    card.querySelector(".shuffle").addEventListener("click", () => {
+      const prev = state.plan[meal]?.name || null;
+      const dish = pickRandom(meal, prev);
+      if (!dish) return;
+      state.plan[meal] = dish;
+      renderCardDish(card, dish);
+      updatePlanStatus();
+    });
+    card.querySelector(".clear").addEventListener("click", () => {
+      state.plan[meal] = null;
+      renderCardDish(card, null);
+      updatePlanStatus();
+    });
+  });
+}
+function updatePlanStatus() {
+  const picked = Object.values(state.plan).filter(Boolean).length;
+  const el = document.getElementById("plan-status");
+  if (picked === 0) el.textContent = "Pick all 4 meals to see the shopping list";
+  else if (picked < 4) el.textContent = `${picked} of 4 picked`;
+  else el.textContent = "All 4 picked — make the list!";
+}
+
+document.getElementById("roll-all").addEventListener("click", () => {
+  document.querySelectorAll("#plan .card").forEach(card => {
+    const meal = card.dataset.meal;
+    const dish = pickRandom(meal, state.plan[meal]?.name);
+    if (!dish) return;
+    state.plan[meal] = dish;
+    renderCardDish(card, dish);
+  });
+  updatePlanStatus();
+});
+
+/* ---------- Shopping list with quantities ---------- */
+function aggregateIngredients(plan) {
+  const map = {};
+  for (const [meal, dish] of Object.entries(plan)) {
+    if (!dish) continue;
+    const servings = state.servings[meal] || 2;
+    for (const ing of dish.ing) {
+      const key = ing;
+      if (!map[key]) map[key] = { name: ing, total: 0, unit: null, dishes: [] };
+      map[key].dishes.push(dish.name);
+      const qty = PER_SERVING_QTY[ing.toLowerCase()] || PER_SERVING_QTY[ing];
+      if (qty) {
+        map[key].total += qty.n * servings;
+        map[key].unit = qty.u;
+      }
+    }
+  }
+  return map;
+}
+
+function formatQty(total, unit) {
+  if (total === 0 || unit === null) return null;
+  // weights/volumes: round sensibly
+  if (unit === "g" || unit === "ml") {
+    if (total < 100) return `${Math.round(total / 10) * 10}${unit}`;
+    if (total < 500) return `${Math.round(total / 25) * 25}${unit}`;
+    if (total < 1000) return `${Math.round(total / 50) * 50}${unit}`;
+    return `${(total / 1000).toFixed(total % 1000 === 0 ? 0 : 1)}kg`.replace("ml", "L");
+  }
+  // counts — fractional → range
+  if (total >= 1) {
+    if (Number.isInteger(total)) return `${total}${unit}`;
+    const lo = Math.floor(total), hi = Math.ceil(total);
+    return `${lo}-${hi}${unit}`;
+  }
+  // < 1 (like 0.5 lemon)
+  if (total === 0.5) return `½${unit}`;
+  if (total === 0.25) return `¼${unit}`;
+  if (total === 0.75) return `¾${unit}`;
+  return `${total}${unit}`;
+}
+
+function generateShoppingList() {
+  const picked = Object.entries(state.plan).filter(([, d]) => d);
+  if (picked.length === 0) { alert("Pick at least one meal first."); return; }
+
+  const agg = aggregateIngredients(state.plan);
+  const byCategory = {};
+  CATEGORY_ORDER.forEach(c => (byCategory[c] = []));
+  for (const item of Object.values(agg)) {
+    const cat = CATEGORY_MAP[item.name.toLowerCase()] || CATEGORY_MAP[item.name] || "Other";
+    byCategory[cat].push(item);
+  }
+
+  const body = document.getElementById("shopping-body");
+  body.innerHTML = "";
+
+  // recap
+  const recap = document.createElement("div");
+  recap.className = "shopping-group";
+  recap.style.background = "var(--accent-soft)";
+  recap.innerHTML = `<h4 style="color:var(--accent)">Tomorrow's menu · ${displayDay(tomorrowIso())}</h4>` +
+    `<div style="font-family:var(--serif); font-size:16px; line-height:1.7;">` +
+    picked.map(([m, d]) => `<div><span style="color:var(--muted); font-family:var(--sans); font-size:11px; text-transform:uppercase; letter-spacing:0.14em; display:inline-block; width:80px;">${m}</span> ${d.name} <span style="color:var(--muted); font-size:12px;">· serves ${state.servings[m]}</span></div>`).join("") +
+    `</div>`;
+  body.appendChild(recap);
+
+  for (const cat of CATEGORY_ORDER) {
+    const items = byCategory[cat];
+    if (items.length === 0) continue;
+    items.sort((a, b) => a.name.localeCompare(b.name));
+    const group = document.createElement("div");
+    group.className = "shopping-group";
+    group.innerHTML = `<h4>${cat}</h4><ul class="shopping-items">${
+      items.map(item => {
+        const q = formatQty(item.total, item.unit);
+        return `<li>${item.name}${q ? `<span class="qty">${q}</span>` : ""}</li>`;
+      }).join("")
+    }</ul>`;
+    body.appendChild(group);
+  }
+  body.querySelectorAll(".shopping-items li").forEach(li => {
+    li.addEventListener("click", () => li.classList.toggle("checked"));
+  });
+
+  document.getElementById("shopping").style.display = "";
+
+  // auto-log to tomorrow's history
+  const tIso = tomorrowIso();
+  for (const [meal, dish] of picked) {
+    if (!state.history[tIso]) state.history[tIso] = {};
+    state.history[tIso][meal] = dish.name;
+  }
+  saveState();
+  renderWeek();
+
+  setTimeout(() => document.getElementById("shopping").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+}
+
+function copyShoppingList() {
+  const picked = Object.entries(state.plan).filter(([, d]) => d);
+  if (picked.length === 0) return;
+  const lines = [];
+  lines.push(`Tomorrow's Menu (${displayDay(tomorrowIso())})`);
+  lines.push("-".repeat(30));
+  picked.forEach(([m, d]) => lines.push(`${m.toUpperCase().padEnd(10)} ${d.name}  · serves ${state.servings[m]}`));
+  lines.push("");
+  lines.push("Shopping List");
+  lines.push("-------------");
+  const agg = aggregateIngredients(state.plan);
+  const byCategory = {};
+  CATEGORY_ORDER.forEach(c => (byCategory[c] = []));
+  for (const item of Object.values(agg)) {
+    const cat = CATEGORY_MAP[item.name.toLowerCase()] || CATEGORY_MAP[item.name] || "Other";
+    byCategory[cat].push(item);
+  }
+  for (const cat of CATEGORY_ORDER) {
+    if (byCategory[cat].length === 0) continue;
+    lines.push("");
+    lines.push(cat + ":");
+    byCategory[cat].sort((a, b) => a.name.localeCompare(b.name)).forEach(item => {
+      const q = formatQty(item.total, item.unit);
+      lines.push("  • " + item.name + (q ? `  — ${q}` : ""));
+    });
+  }
+  const text = lines.join("\n");
+  navigator.clipboard.writeText(text).then(
+    () => {
+      const btn = document.getElementById("copy-list");
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = old), 1500);
+    },
+    () => alert(text)
+  );
+}
+
+document.getElementById("generate-list").addEventListener("click", generateShoppingList);
+document.getElementById("copy-list").addEventListener("click", copyShoppingList);
+document.getElementById("reset-plan").addEventListener("click", () => {
+  MEAL_ORDER.forEach(meal => {
+    state.plan[meal] = null;
+    const card = document.querySelector(`#plan .card[data-meal="${meal}"]`);
+    if (card) renderCardDish(card, null);
+  });
+  document.getElementById("shopping").style.display = "none";
+  updatePlanStatus();
+});
+
+/* ---------- Week view ---------- */
+function renderWeek() {
+  const body = document.getElementById("week-body");
+  body.innerHTML = "";
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push(isoDate(d));
+  }
+  days.push(tomorrowIso());
+
+  const today = isoDate();
+  for (const iso of days) {
+    const row = document.createElement("div");
+    row.className = "week-day" + (iso === today ? " today" : "");
+    const rel = relativeDay(iso);
+    const dateLabel = displayDay(iso);
+    row.innerHTML = `
+      <div class="week-date"><strong>${rel || dateLabel.split(",")[0]}</strong>${rel ? `<span>${dateLabel}</span>` : ""}</div>
+      <div class="week-meals">
+        ${MEAL_ORDER.map(meal => {
+          const dish = state.history[iso]?.[meal];
+          return `<div class="week-meal" data-date="${iso}" data-meal="${meal}">
+            <span class="week-meal-label">${MEAL_NAMES[meal]}</span>
+            <span class="week-meal-dish ${dish ? "" : "empty"}">${dish || "—"}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    `;
+    body.appendChild(row);
+  }
+}
+
+document.getElementById("clear-week").addEventListener("click", () => {
+  if (!confirm("Clear all cooking history?")) return;
+  state.history = {};
+  saveState();
+  renderWeek();
+  // reset quick-pick mark buttons
+  document.querySelectorAll("#quick .mark").forEach(mark => {
+    mark.classList.remove("cooked");
+    mark.textContent = "Mark cooked";
+  });
+});
+
+/* ---------- Mood ---------- */
+function renderMoodButtons() {
+  document.querySelectorAll(".mood-chip").forEach(c => {
+    c.classList.toggle("on", c.dataset.mood === state.mood);
+  });
+}
+function setMood(m) {
+  state.mood = m;
+  renderMoodButtons();
+  saveState();
+}
+document.querySelectorAll(".mood-chip").forEach(c => {
+  c.addEventListener("click", () => setMood(c.dataset.mood));
+});
+renderMoodButtons();
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.add("active");
+    // hide mood bar on week tab
+    document.getElementById("mood-bar").style.display = tab.dataset.tab === "week" ? "none" : "";
+  });
+});
+
+document.getElementById("sync-signin").addEventListener("click", signInToFirebase);
+document.getElementById("sync-signout").addEventListener("click", signOutFromFirebase);
+document.getElementById("sync-now").addEventListener("click", writeFirebaseNow);
+
+/* ---------- Recipe links ---------- */
+function getYoutubeId(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+    if (host === "youtu.be") return u.pathname.split("/").filter(Boolean)[0] || null;
+    if (!host.endsWith("youtube.com")) return null;
+    if (u.pathname === "/watch") return u.searchParams.get("v");
+    const parts = u.pathname.split("/").filter(Boolean);
+    if (["embed", "shorts", "live"].includes(parts[0])) return parts[1] || null;
+  } catch {}
+  return null;
+}
+function getInstagramEmbed(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+    if (!host.endsWith("instagram.com")) return null;
+    const match = u.pathname.match(/^\/(p|reel|tv)\/([^/?#]+)/);
+    if (!match) return null;
+    return `https://www.instagram.com/${match[1]}/${match[2]}/embed`;
+  } catch {}
+  return null;
+}
+function recipeLinkInfo(url) {
+  const youtubeId = getYoutubeId(url);
+  if (youtubeId) {
+    return {
+      url,
+      type: "youtube",
+      label: "YouTube",
+      embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}`,
+      note: "YouTube plays inside Aahar.",
+    };
+  }
+  const instagramEmbed = getInstagramEmbed(url);
+  if (instagramEmbed) {
+    return {
+      url,
+      type: "instagram",
+      label: "Instagram",
+      embedUrl: instagramEmbed,
+      note: "Instagram is shown here when Meta allows embedding. Some reels/posts may ask to open the original.",
+    };
+  }
+  return {
+    url,
+    type: "link",
+    label: "Recipe link",
+    embedUrl: null,
+    note: "This site may block in-app previews. Use the original link if it does.",
+  };
+}
+function renderRecipeEmbed(info) {
+  const wrap = document.getElementById("recipe-frame-wrap");
+  const note = document.getElementById("recipe-note");
+  wrap.innerHTML = "";
+  note.textContent = info.note;
+  if (info.embedUrl) {
+    const frame = document.createElement("iframe");
+    frame.className = `recipe-frame ${info.type === "instagram" ? "instagram" : ""}`;
+    frame.src = info.embedUrl;
+    frame.title = `${info.label} recipe`;
+    frame.loading = "lazy";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    wrap.appendChild(frame);
+    return;
+  }
+  const fallback = document.createElement("div");
+  fallback.className = "recipe-fallback";
+  fallback.textContent = "This recipe link cannot be embedded reliably inside the app.";
+  wrap.appendChild(fallback);
+}
+function openRecipeViewer(dish) {
+  const links = normalizeLinks(dish.links || []);
+  if (!links.length) return alert("No recipe links saved for this dish yet.");
+  const infos = links.map(recipeLinkInfo);
+  const preferred = infos.find(i => i.type === "youtube") || infos.find(i => i.type === "instagram") || infos[0];
+  document.getElementById("recipe-title").textContent = dish.name;
+  document.getElementById("recipe-sub").textContent = `${links.length} saved recipe link${links.length === 1 ? "" : "s"}`;
+  renderRecipeEmbed(preferred);
+
+  const linksEl = document.getElementById("recipe-links");
+  linksEl.innerHTML = "";
+  infos.forEach((info, index) => {
+    const view = document.createElement("button");
+    view.className = "btn";
+    view.textContent = `View ${info.label}${infos.length > 1 ? ` ${index + 1}` : ""}`;
+    view.addEventListener("click", () => renderRecipeEmbed(info));
+    linksEl.appendChild(view);
+
+    const original = document.createElement("a");
+    original.className = "btn btn-ghost";
+    original.href = info.url;
+    original.target = "_blank";
+    original.rel = "noopener noreferrer";
+    original.textContent = "Open original";
+    linksEl.appendChild(original);
+  });
+  document.getElementById("modal-recipe").classList.add("open");
+}
+function closeRecipeViewer() {
+  document.getElementById("modal-recipe").classList.remove("open");
+  document.getElementById("recipe-frame-wrap").innerHTML = "";
+}
+function refreshDishCardsByName(name) {
+  const dish = findDishByName(name);
+  MEAL_ORDER.forEach(meal => {
+    if (state.plan[meal]?.name === name) state.plan[meal] = dish;
+  });
+  document.querySelectorAll(".card").forEach(card => {
+    if (card.dataset.current === name) renderCardDish(card, dish);
+  });
+}
+
+/* ---------- Modals ---------- */
+const addModal = document.getElementById("modal-add");
+const manageModal = document.getElementById("modal-manage");
+const recipeModal = document.getElementById("modal-recipe");
+const linksModal = document.getElementById("modal-links");
+let editingLinksDishName = null;
+
+function openAdd() {
+  addModal.classList.add("open");
+  document.getElementById("new-name").focus();
+}
+function closeAdd() {
+  addModal.classList.remove("open");
+  document.getElementById("new-name").value = "";
+  document.getElementById("new-ing").value = "";
+  document.getElementById("new-links").value = "";
+  document.querySelectorAll("#new-meals .check").forEach(c => c.classList.remove("on"));
+  document.querySelectorAll("#new-effort .check").forEach((c, i) => c.classList.toggle("on", i === 0));
+}
+document.getElementById("open-manage").addEventListener("click", openManage);
+document.getElementById("cancel-add").addEventListener("click", closeAdd);
+addModal.addEventListener("click", e => { if (e.target === addModal) closeAdd(); });
+manageModal.addEventListener("click", e => { if (e.target === manageModal) manageModal.classList.remove("open"); });
+recipeModal.addEventListener("click", e => { if (e.target === recipeModal) closeRecipeViewer(); });
+linksModal.addEventListener("click", e => { if (e.target === linksModal) closeLinksEditor(); });
+document.getElementById("close-manage").addEventListener("click", () => manageModal.classList.remove("open"));
+document.getElementById("close-recipe").addEventListener("click", closeRecipeViewer);
+document.getElementById("open-add-from-manage").addEventListener("click", () => {
+  manageModal.classList.remove("open");
+  openAdd();
+});
+
+document.querySelectorAll("#new-meals .check").forEach(c => {
+  c.addEventListener("click", () => c.classList.toggle("on"));
+});
+document.querySelectorAll("#new-effort .check").forEach(c => {
+  c.addEventListener("click", () => {
+    document.querySelectorAll("#new-effort .check").forEach(x => x.classList.remove("on"));
+    c.classList.add("on");
+  });
+});
+
+document.getElementById("save-add").addEventListener("click", () => {
+  const name = document.getElementById("new-name").value.trim();
+  const ing = document.getElementById("new-ing").value.split(",").map(s => s.trim()).filter(Boolean);
+  const links = normalizeLinks(document.getElementById("new-links").value);
+  const meals = [...document.querySelectorAll("#new-meals .check.on")].map(c => c.dataset.meal);
+  const effortEl = document.querySelector("#new-effort .check.on");
+  const effort = effortEl ? effortEl.dataset.effort : "medium";
+  if (!name) return alert("Give the dish a name.");
+  if (meals.length === 0) return alert("Pick at least one meal slot.");
+  if (ing.length === 0) return alert("Add at least one ingredient.");
+  state.dishes.push({ name, meals, effort, ing, links });
+  state.deleted = state.deleted.filter(n => n !== name);
+  saveState();
+  closeAdd();
+  renderManageList();
+});
+
+function openLinksEditor(dishName) {
+  const dish = findDishByName(dishName);
+  if (!dish) return;
+  editingLinksDishName = dish.name;
+  document.getElementById("links-title").textContent = `Recipe links · ${dish.name}`;
+  document.getElementById("edit-links").value = normalizeLinks(dish.links || []).join("\n");
+  linksModal.classList.add("open");
+  document.getElementById("edit-links").focus();
+}
+function closeLinksEditor() {
+  editingLinksDishName = null;
+  document.getElementById("edit-links").value = "";
+  linksModal.classList.remove("open");
+}
+document.getElementById("cancel-links").addEventListener("click", closeLinksEditor);
+document.getElementById("save-links").addEventListener("click", () => {
+  if (!editingLinksDishName) return;
+  const index = state.dishes.findIndex(d => d.name === editingLinksDishName);
+  if (index === -1) return closeLinksEditor();
+  const links = normalizeLinks(document.getElementById("edit-links").value);
+  state.dishes[index] = normalizeDish({ ...state.dishes[index], links });
+  saveState();
+  refreshDishCardsByName(editingLinksDishName);
+  closeLinksEditor();
+  renderManageList();
+});
+
+/* ---------- Manage ---------- */
+let manageMeal = "breakfast";
+function openManage() {
+  manageModal.classList.add("open");
+  renderManageList();
+}
+document.querySelectorAll("#manage-tabs .check").forEach(c => {
+  c.addEventListener("click", () => {
+    document.querySelectorAll("#manage-tabs .check").forEach(x => x.classList.remove("on"));
+    c.classList.add("on");
+    manageMeal = c.dataset.meal;
+    renderManageList();
+  });
+});
+function renderManageList() {
+  const deletedSet = new Set(state.deleted);
+  const items = state.dishes
+    .filter(d => d.meals.includes(manageMeal) && !deletedSet.has(d.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  document.getElementById("manage-count").textContent = `${items.length} dishes in ${manageMeal}`;
+  const list = document.getElementById("manage-list");
+  list.innerHTML = items.map(d => {
+    const linkCount = normalizeLinks(d.links || []).length;
+    return (
+    `<div class="item">
+      <div class="item-main">
+        <div>${escapeHtml(d.name)} <span style="font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-left:6px;">${escapeHtml(EFFORT_LABEL[d.effort] || "")}</span></div>
+        <div class="meta">${escapeHtml(d.ing.slice(0,4).join(", "))}${d.ing.length>4?"…":""}${linkCount ? ` · ${linkCount} link${linkCount === 1 ? "" : "s"}` : ""}</div>
+      </div>
+      <div class="item-actions">
+        ${linkCount ? `<button class="link-btn" data-action="recipe" data-name="${encodeURIComponent(d.name)}">Recipe</button>` : ""}
+        <button class="link-btn" data-action="links" data-name="${encodeURIComponent(d.name)}">${linkCount ? "Edit links" : "Add link"}</button>
+        <button data-action="remove" data-name="${encodeURIComponent(d.name)}">Remove</button>
+      </div>
+     </div>`
+    );
+  }).join("") || `<div class="empty-state">No dishes in this meal yet. Add some!</div>`;
+  list.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      const name = decodeURIComponent(b.dataset.name);
+      if (b.dataset.action === "recipe") {
+        const dish = findDishByName(name);
+        if (dish) openRecipeViewer(dish);
+        return;
+      }
+      if (b.dataset.action === "links") {
+        openLinksEditor(name);
+        return;
+      }
+      if (!confirm(`Remove "${name}"?`)) return;
+      state.dishes = state.dishes.filter(d => d.name !== name);
+      state.deleted.push(name);
+      saveState();
+      renderManageList();
+    });
+  });
+}
+
+/* ---------- Init ---------- */
+document.getElementById("tomorrow-date").textContent = "For " + displayDay(tomorrowIso());
+initQuickCards();
+initPlanCards();
+updatePlanStatus();
+renderWeek();
+initFirebaseSync();
+</script>
+</body>
+</html>
